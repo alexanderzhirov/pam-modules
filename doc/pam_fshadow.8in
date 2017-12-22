@@ -1,5 +1,5 @@
 .\" This file is part of PAM-Modules -*- nroff -*-
-.\" Copyright (C) 2001-2015 Sergey Poznyakoff
+.\" Copyright (C) 2001-2017 Sergey Poznyakoff
 .\"
 .\" PAM-Modules is free software; you can redistribute it and/or modify
 .\" it under the terms of the GNU General Public License as published by
@@ -14,14 +14,17 @@
 .\" You should have received a copy of the GNU General Public License
 .\" along with PAM-Modules.  If not, see <http://www.gnu.org/licenses/>.
 .so config.so
-.TH PAM_FSHADOW 8 "March 30, 2014" "PAM-MODULES" "Pam-Modules User Reference"
+.TH PAM_FSHADOW 8 "December 22, 2017" "PAM-MODULES" "Pam-Modules User Reference"
 .SH NAME
 pam_fshadow \- use alternative passwd and/or shadow files
 .SH SYNOPSIS
 .nh
 .na
 \fBpam_fshadow\fR\
+ [\fBaudit\fR]\
+ [\fBdebug\fR[\fB=\fINUMBER\fR]]\
  [\fBbasic\fR|\fBextended\fR]\
+ [\fBdomain\-index=\fIN\fR]\
  [\fBignore\-case\fR|\fBicase\fR|\fBcase\fR]\
  [\fBnopasswd\fR]\
  [\fBnoshadow\fR]\
@@ -29,9 +32,8 @@ pam_fshadow \- use alternative passwd and/or shadow files
  [\fBrevert\-index\fR]\
  [\fBsysconfdir=\fIDIR\fR]\
  [\fBuse_authtok\fR]\
- [\fBdebug\fR[\fB=\fINUMBER\fR]]\
- [\fBwaitdebug\fR]\
- [\fBaudit\fR]
+ [\fBusername\-index=\fIN\fR]\
+ [\fBwaitdebug\fR]
 .ad
 .hy
 .SH DESCRIPTION
@@ -54,7 +56,7 @@ provided to disable reading of either file.  E.g. if \fBnoshadow\fR is
 given, the module will expect all authentication information to be
 stored in the \fBpasswd\fR file.
 .PP
-The \fBvirtual domain\fR mode select the \fBpasswd\fR,\fBshadow\fR
+The \fBvirtual domain\fR mode selects the \fBpasswd\fR,\fBshadow\fR
 pair to use depending on the user name.  To that effect, the user name
 is first split into the \fBlocal\fR and \fBauthentication domain\fR
 parts using a regular expression supplied with the \fBregex\fR option.
@@ -62,8 +64,7 @@ The configuration directory name is then constructed by concatenating the
 system configuration directory, a directory separator character (\fB/\fR),
 and the name of the authentication domain.   The authentication then
 proceeds as described above for the plain mode.  If the supplied user name
-does not match the regular expression, \fBpam_fshadow\fR falls back to
-the plain mode.
+does not match the regular expression, \fBpam_fshadow\fR refuses access.
 .SH OPTIONS
 .TP
 \fBbasic\fR
@@ -86,12 +87,12 @@ Use only \fBpasswd\fR file for authentication.
 .TP
 \fBregex=\fIEXPR\fR
 Defines a regular expression for splitting user name into the proper
-name and authentication domain.  The expression must contain two
+name and authentication domain.  The expression must contain at least two
 parentesized groups.  If it matches, the group 1 will be used to
 extract local user name and the group 2 will select the authentication
-domain.  The \fBrevert\-index\fR option changes this behavior, causing
-group 1 to be used for authentication domain and group 2 for user
-name.  For example:
+domain.  These default group indices can be changed using the
+\fBusername\-index\fR and \fBdomain\-index\fR options.  Additionally the
+\fBrevert\-index\fR option swaps the meaning of the two indices.  For example:
 .RS
 .EX
 regex=(.*)@(.*)
@@ -100,9 +101,17 @@ regex=(.*)@(.*)
 
 This regular expression will match user names like \fBsmith@domain\fR.
 .TP
+\fBusername\-index=\fIN\fR
+Use \fIN\fRth parenthesized group of the regular expression as the
+user name.  Default is 1.
+.TP
+\fBdomain\-index=\fIN\fR
+Use \fIN\fRth parenthesized group of the regular expression as the
+group name.  Default is 2.
+.TP
 \fBrevert\-index\fR
-Use group #2 from the regular expression as the user name and group #1
-as the authentication domain. 
+Swap indices of the username and domain part parenthesized groups in
+the regexp.
 .TP
 \fBsysconfdir=\fIDIR\fR
 Use \fIDIR\fR as the system configuration directory, instead of the
