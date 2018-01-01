@@ -1,9 +1,23 @@
-pam-modules -- history of user-visible changes. 2015-08-04
+pam-modules -- history of user-visible changes. 2018-01-02
 Copyright (C) 2001, 2004-2005, 2007-2012, 2015, 2018 Sergey Poznyakoff
 See the end of file for copying conditions.
 
 Please send pam-modules bug reports to <bug-pam-modules@gnu.org.ua>
+
+Version 2.2, 2018-01-02
 
+* Improve pam_fshadow
+
+This release allows the user to use arbitrary group numbers for
+username and domain parts.
+
+New options username-index and domain-index are used to indicate
+indices of the parenthesized groups used to extract the user and
+the domain name. The default corresponds to 'user-index=1 domain-index=1'.
+
+Additionally, the behavior in case if the user name doesn't match the
+regexp is changed. Previous versions would fall back to plain
+authentication. The new behavior is to reject access.
 
 Version 2.1, 2015-08-04
 
