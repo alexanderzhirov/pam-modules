@@ -31,10 +31,11 @@
                                        session management.
 * pam_log:     (pam-modules)log.       Format and log arbitrary
                                        messages to syslog.
-* pam_ldaphome (pam-modules)ldaphome   Maintain home directories and
+* pam_ldaphome (pam-modules)ldaphome.  Maintain home directories and
                                        SSH keys od LDAP users.
-* pam_umotd    (pam-modules)umotd      Display a user-specific MOTD.
-* pam_groupmember (pam_modules)groupmember Test group membership.
+* pam_umotd    (pam-modules)umotd.     Display a user-specific MOTD.
+* pam_groupmember (pam_modules)groupmember. Test group membership.
+* pam_innetgr  (pam-modules)innetgr.   Check NIS netgroup.
 * pamck:       (pam-modules)pamck.     Verify PAM Access.
 * usergitconfig: (pam-modules)usergitconfig.  Initialize user @file{.gitconfig} file.
 * ldappubkey:    (pam-modules)ldappubkey.     Get user's public ssh keys from the LDAP database.
@@ -90,6 +91,7 @@ Individual modules
 * ldaphome::            Maintain home directories and SSH keys of LDAP users.
 * umotd::               Display a user-specific MOTD.
 * groupmember::         Test group membership.
+* innetgr::             Check NIS netgroup.
 
 * Reporting Bugs::      How to Report a Bug.
 
@@ -1670,10 +1672,32 @@ LDAP record is searched using the following filter:
 @end example
 @end deffn
 
-@deffn {ldap.conf} publickeyattribute @var{attr}
-Name of the attribute which holds the public key.  Default is
+@deffn {ldap.conf} publickeyattribute @var{attr} [@var{attr}...]
+List of attributes that hold the public keys.  Default is
 @samp{grayPublicKey} (@pxref{ldap-schema}).
 @end deffn
+
+@deffn {ldap.conf} publickeyfilter @var{filter}
+LDAP filter used to retrieve the objects that contain public keys. The
+@var{filter} string can contain the following variables:
+
+@table @asis
+@item $uid
+The value of the @samp{uid} setting (see above).
+    
+@item $arg
+First command line argument.
+    
+@item $hostname
+Full hostname of the machine.    
+@end table
+
+The default value is:
+@example
+  (&(objectClass=posixAccount)($uid=$arg))
+@end example
+@end deffn
+
 
 @node usergitconfig
 @section usergitconfig
@@ -1846,6 +1870,88 @@ The @command{pam_groupmember} module can be used in any PAM service stack.
 Defines groups to check against.  The argument is a comma-separated
 list of group names or IDs.  Group IDs must be prefixed with a plus
 sign.
+
+@opsummary{sense}
+@item sense=@{allow|deny@}
+   What to do on success.  The value @samp{allow} means to return
+@code{PAM_SUCCESS}, @samp{deny} means to return @code{PAM_AUTH_ERR}.
+Default is @samp{allow}.
+@end table
+
+@node innetgr
+@chapter Check NIS netgroup
+@set MODULE pam_innetgr
+@prindex pam_innetgr
+@cindex netgroups
+@cindex NIS
+
+The @command{pam_innetgr} module checks if the user and current host
+match a triple in the NIS netgroup supplied via the @samp{netgroup}
+argument. It returns success if so, and @samp{PAM_AUTH_ERR} otherwise.
+
+Another possible return values are: @samp{PAM_AUTHINFO_UNAVAIL}, if
+the input information was not sufficient (e.g. the username was not
+supplied, or the module was unable to determine the host or domain
+name), and @samp{PAM_SERVICE_ERR}, if a generic error condition (such
+as a lack of memory) occurred.
+
+In order to determine host and domain name parts, the following
+approach is used. First, the @samp{gethostname} function is called to
+obtain the hostname part. If the @samp{getdomainname} function is
+available, it is used to determine the domain part. If the resulting
+domain part is @samp{NULL} or the string @samp{(none)}, the
+@samp{gethostbyname} function is invoked with the hostname as its
+argument. The returned name (technically speaking, the @samp{h_name}
+member of the @samp{struct hostent}) is used as the canonical name of
+the server. It is split on the first occurrence of the dot character.
+The second part is used as the domain name. The options described
+below control this process.
+
+This module can be used in any PAM service stack.
+
+@menu
+* summary of pam_innetgr options::
+@end menu
+
+@node summary of pam_innetgr options
+@section Summary of @command{pam_innetgr} options
+
+The following table summarizes the options specific for this
+module. @xref{common options}, for the list of common options.
+
+@table @option
+@opsummary{netgroup}
+@item netgroup=@var{name}
+Name of the netgroup to use. This option is mandatory.
+
+@opsummary{hostname}
+@item hostname=@var{string}
+Defines the hostname of the current host. By default it is determined
+using the @code{gethostname} system call.
+
+@opsummary{domainname}
+@item domainname=@var{string}
+Defines the domainname of the current host.
+
+@opsummary{nogetdomainname}
+@item nogetdomainname
+Disable the use of @code{getdomainname} libc function. By default it
+is used to determine the domain name. If it fails or returns a string
+@samp{(none)}, than the module tries to get the fully qualified name
+of the server and uses the part after the first dot as the domain
+name. Using the @samp{nogetdomainname} option instructs it to always
+use the latter method.
+
+Never use this option together with @samp{noresove}.
+
+@opsummary{noresolve}
+@item noresolve
+Don't fallback to obtaining the fully qualified domain name of the
+host from DNS in order to obtain the domain part. This means that
+if @code{getdomainname} call fails or is not available on your system,
+the module will return @code{PAM_SERVICE_ERR}.
+
+Never use this option together with @samp{nogetdomainname}.
 
 @opsummary{sense}
 @item sense=@{allow|deny@}

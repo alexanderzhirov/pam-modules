@@ -17,37 +17,35 @@
 AUTOMAKE_OPTIONS = gnits 1.8
 ACLOCAL_AMFLAGS = -I m4 -I imprimatur
 
-if PAM_COND_FSHADOW
-  FSHADOW_DIR=pam_fshadow
-endif
-if PAM_COND_REGEX
-  REGEX_DIR=pam_regex
-endif
-if PAM_COND_LOG
-  LOG_DIR=pam_log
-endif
-if PAM_COND_LDAPHOME
-  LDAPHOME_DIR=pam_ldaphome
-endif
-if PAM_COND_UMOTD
-  UMOTD_DIR=pam_umotd
-endif
-if PAM_COND_GROUPMEMBER
-  GROUPMEMBER_DIR=pam_groupmember
-endif
 SUBDIRS = \
  imprimatur\
  doc\
  examples\
  lib\
- $(FSHADOW_DIR)\
- $(REGEX_DIR)\
- $(LOG_DIR)\
  pam_sql\
- $(LDAPHOME_DIR)\
- $(UMOTD_DIR)\
- $(GROUPMEMBER_DIR)\
  pamck
+
+if PAM_COND_FSHADOW
+  SUBDIRS += pam_fshadow
+endif
+if PAM_COND_REGEX
+  SUBDIRS += pam_regex
+endif
+if PAM_COND_LOG
+  SUBDIRS += pam_log
+endif
+if PAM_COND_LDAPHOME
+  SUBDIRS += pam_ldaphome
+endif
+if PAM_COND_UMOTD
+  SUBDIRS += pam_umotd
+endif
+if PAM_COND_GROUPMEMBER
+  SUBDIRS += pam_groupmember
+endif
+if PAM_COND_INNETGR
+  SUBDIRS += pam_innetgr
+endif
 
 EXTRA_DIST=ChangeLog.svn
 

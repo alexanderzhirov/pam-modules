@@ -17,6 +17,7 @@
 
 use strict;
 use Net::LDAP;
+use Sys::Hostname;
 
 =head1 NAME
 
@@ -62,8 +63,8 @@ Specifies the password to use with B<binddn>.
 
 =item B<uid> I<ATTR>
 
-Name of the attribute to use instead of B<uid>.  The LDAP record is searched
-using the filter B<(&(objectClass=posixAccount)(I<ATTR>=I<LOGIN>))>.
+Name of the attribute to use instead of B<uid>. LDAP records are searched
+using the filter defined with the B<PublicKeyFilter> attribute (see below).
 
 =item B<ssl start_tls>
 
@@ -98,9 +99,34 @@ Specifies acceptable cipher suite and preference order.
 Specifies what checks to perform on server certificates in a TLS session.
 I<LEVEL> is one of B<never>, B<allow>, B<try>, B<demand> or B<hard>.
     
-=item B<publickeyattribute> I<ATTR>
+=item B<PublicKeyAttribute> I<ATTR> [I<ATTR>...]
 
-Name of the attribute which holds the public key.  Default is B<grayPublicKey>.
+List of attributes that hold the public key. Default is C<grayPublicKey>.
+
+=item B<PublicKeyFilter> I<FILTER>
+
+LDAP filter used to retrieve the objects that may contain public keys. The
+I<FILTER> string can contain the following variables
+
+=over 8
+
+=item B<$uid>
+
+The value of B<uid> setting (see above).
+    
+=item B<$arg>
+
+First command line argument.
+    
+=item B<$hostname>
+
+Full hostname of the machine.    
+    
+=back
+
+Default value is:
+
+    (&(objectClass=posixAccount)($uid=$arg))
     
 =back
 
@@ -151,7 +177,8 @@ Sergey Poznyakoff <gray@gnu.org>
 # ###################################
 
 my %config = ('uri' => 'ldap://127.0.0.1', 'uid' => 'uid',
-	      'publickeyattribute' => 'grayPublicKey');
+	      'publickeyattribute' => 'grayPublicKey',
+	      'publickeyfilter' => '(&(objectClass=posixAccount)($uid=$arg))');
 
 sub read_config_file($) {
     my $config_file = shift;
@@ -164,12 +191,21 @@ sub read_config_file($) {
 	chomp;
 	s/^\s+//;
 	s/\s+$//;
-	        s/#.*//;
+        s/#.*//;
 	next if ($_ eq "");
-	my @kwp = split(/\s*\s+\s*/, $_, 2);
+	my @kwp = split(/\s+/, $_, 2);
 	$config{lc($kwp[0])} = $kwp[1];
     }
     close($file);
+}
+
+sub get_fqdn_hostname {
+    my $name = hostname();
+    if (my ($fqdn) = gethostbyname($name)) {
+	return $fqdn;
+    } else {
+	return $name;
+    }
 }
 
 sub assert {
@@ -236,17 +272,20 @@ if (defined($config{'binddn'})) {
 }
 assert($ldap->bind(@bindargs), "binding to the server");
 
-my $attr = $config{'publickeyattribute'};
-my $filter = "(&(objectClass=posixAccount)($config{'uid'}=$ARGV[0]))";
+my @attrs = split /\s+/, $config{'publickeyattribute'};
+my $filter = $config{'publickeyfilter'};
+my $uid = "$config{'uid'}";
+my $arg = $ARGV[0];
+my $hostname = get_fqdn_hostname();
+$filter =~ s/(?<!\\)(\$(?:uid|arg|hostname))/$1/eeg;
 
 my $res = assert($ldap->search(base => $config{'base'},
 			       filter => $filter,
-			       attr => [ $attr ] ),
+			       attrs => \@attrs ),
 		 "searching for $filter in $config{'base'}");
 
-foreach my $entry ($res->entry(0)) {
-    my $keyref = $entry->get_value($attr, asref => 1);
-    for (@{$keyref}) {
+foreach my $entry ($res->entries()) {
+    for (map { my $a = $entry->get_value($_, asref => 1); $a ? @$a : () } @attrs) {
 	print "$_\n";
     }
 }

@@ -16,7 +16,7 @@
 
 AC_PREREQ(2.63)
 
-AC_INIT(pam-modules, 2.2, bug-pam-modules@gnu.org.ua)
+AC_INIT(pam-modules, 2.2.90, bug-pam-modules@gnu.org.ua)
 AC_CONFIG_SRCDIR(pam_fshadow/pam_fshadow.c)
 AC_CONFIG_AUX_DIR([build-aux])
 AC_CONFIG_MACRO_DIR([m4])
@@ -171,6 +171,18 @@ yes)
 esac
 ])
 
+#
+AC_CHECK_FUNCS([getdomainname])
+PM_ENABLE(innetgr,[
+case $build_innetgr in
+probe)
+  AC_CHECK_FUNC([innetgr],[build_innetgr=yes],[build_innetgr=no])
+  ;;
+yes)
+  AC_CHECK_FUNC([innetgr],[],[AC_MSG_ERROR([cannot build the requested module pam_innetgr because function innetgr is not present in libc])])
+  ;;
+esac])
+
 ## *****************
 ## debugging support
 ## *****************
@@ -219,7 +231,7 @@ delim="-------------------------------------------------------------------"
 echo $delim | tr '-' '*'
 echo "Modules to build:"
 res=
-for module in fshadow regex log pgsql mysql ldaphome umotd groupmember
+for module in fshadow regex log pgsql mysql ldaphome umotd groupmember innetgr
 do
 	modname=pam_$module
 	eval enable=\${build_$module}
@@ -242,7 +254,8 @@ build_pgsql=$build_pgsql
 build_mysql=$build_mysql
 build_ldaphome=$build_ldaphome
 build_umotd=$build_umotd
-build_groupmember=$build_groupmember])
+build_groupmember=$build_groupmember
+build_innetgr=$build_innetgr])
 		
 AC_OUTPUT(Makefile
           doc/Makefile
@@ -255,4 +268,5 @@ AC_OUTPUT(Makefile
 	  pam_ldaphome/Makefile
 	  pam_umotd/Makefile
 	  pam_groupmember/Makefile
+	  pam_innetgr/Makefile
 	  pamck/Makefile)

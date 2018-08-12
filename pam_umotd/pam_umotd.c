@@ -385,7 +385,7 @@ pam_sm_close_session(pam_handle_t *pamh, int flags, int argc, const char **argv)
 /* static module data */
 
 struct pam_module _pam_motd_modstruct = {
-     "pam_motd",
+     "pam_umotd",
      NULL,
      NULL,
      NULL,

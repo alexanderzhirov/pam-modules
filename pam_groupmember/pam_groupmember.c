@@ -241,7 +241,7 @@ pam_sm_close_session (pam_handle_t *pamh, int flags, int argc,
 /* static module data */
 
 struct pam_module _pam_log_modstruct = {
-    "pam_log",
+    "pam_groupmember",
     pam_sm_authenticate,
     pam_sm_setcred,
     pam_sm_acct_mgmt,
