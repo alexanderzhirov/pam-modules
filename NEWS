@@ -3,7 +3,7 @@ See the end of file for copying conditions.
 
 Please send pam-modules bug reports to <bug-pam-modules@gnu.org.ua>
 
-Version 2.2.90 (git)
+Version 2.3, 2018-08-12
 
 * New module pam_innetgr
 
