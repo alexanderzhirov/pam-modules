@@ -273,6 +273,12 @@ pam_sm_authenticate(pam_handle_t *pamh,
 }
 
 PAM_EXTERN int
+pam_sm_setcred(pam_handle_t *pamh, int flags, int argc, const char **argv)
+{
+	return check_netgroup(pamh, argc, argv, __FUNCTION__);
+}
+
+PAM_EXTERN int
 pam_sm_chauthtok(pam_handle_t *pamh,int flags,int argc,const char **argv)
 {
 	return check_netgroup(pamh, argc, argv, __FUNCTION__);
