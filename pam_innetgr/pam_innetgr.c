@@ -62,7 +62,7 @@ struct pam_opt pam_opt[] = {
 #endif
 
 int
-xgetname (int (*getfn)(char *, size_t), char **storage)
+xgetname(int (*getfn)(char *, size_t), char **storage)
 {
 	char *buffer = NULL;
 	size_t size = 0;

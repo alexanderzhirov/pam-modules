@@ -120,7 +120,7 @@ pamck_conv(int num_msg, const struct pam_message **msg,
 	if (!reply)
 		return PAM_CONV_ERR;
 	for (i = 0; i < num_msg; i++) {
-		char *str;
+		char *str = NULL;
 		
 		switch (msg[i]->msg_style) {
 		case PAM_PROMPT_ECHO_OFF:

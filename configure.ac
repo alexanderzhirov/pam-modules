@@ -35,6 +35,7 @@ dnl Checks for programs.
 AC_PROG_CC
 AC_PROG_INSTALL
 
+AM_DISABLE_STATIC
 LT_PREREQ(2.2.5a)
 LT_INIT
 

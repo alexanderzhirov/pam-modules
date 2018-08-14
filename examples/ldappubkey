@@ -127,7 +127,16 @@ Full hostname of the machine.
 Default value is:
 
     (&(objectClass=posixAccount)($uid=$arg))
-    
+
+=item B<PublicKeyPAMService> I<NAME>
+
+If this setting is present, B<ldappubkey> will first try to authenticate
+using LDAP service I<NAME> and the user name supplied in the command line.
+It will exit immediately if the authentication fails.
+
+This can be used to enforce additional restrictions on who is allowed to
+log in remotely on the server.
+
 =back
 
 =head1 OPTIONS
@@ -278,6 +287,17 @@ my $uid = "$config{'uid'}";
 my $arg = $ARGV[0];
 my $hostname = get_fqdn_hostname();
 $filter =~ s/(?<!\\)(\$(?:uid|arg|hostname))/$1/eeg;
+
+if (my $service = $config{publickeypamservice}) {
+    use Authen::PAM qw(:constants);
+    my $pamh;
+    ref($pamh = new Authen::PAM($service, $arg)) ||
+	die "Error code $pamh during PAM init!";
+    my $res = $pamh->pam_authenticate;
+    if ($res != PAM_SUCCESS) {
+	die "pam_authenticate: ". $pamh->pam_strerror($res) . "\n";
+    }
+}
 
 my $res = assert($ldap->search(base => $config{'base'},
 			       filter => $filter,

@@ -105,7 +105,7 @@ static int
 read_fd(pam_handle_t *pamh, const char *file, int fd)
 {
 	char buf[1024], *p;
-	ssize_t rd;
+	ssize_t rd = 0;
 	size_t total = 0;
 	size_t level = 0;
 	
