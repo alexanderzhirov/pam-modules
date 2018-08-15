@@ -33,7 +33,6 @@
 #include <syslog.h>
 #include <errno.h>
 #include <regex.h>
-#include <setjmp.h>
 
 #ifndef LINUX_PAM
 #include <security/pam_appl.h>
@@ -81,8 +80,6 @@
   else                                                    \
      gray_wait_debug(0, __FILE__, line);		  \
 } while (0)
-
-extern jmp_buf gray_pam_jmp;
 
 void *gray_2nrealloc(void *ptr, size_t *pcount, size_t elsiz);
 
