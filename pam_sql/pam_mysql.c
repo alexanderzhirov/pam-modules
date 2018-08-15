@@ -365,11 +365,15 @@ gpam_sql_verify_user_pass(pam_handle_t *pamh, const char *password,
 		/* FIXME: This comment is needed to pacify
 		   `make check-sql-config' in doc:
 		   gpam_sql_find_config("setenv-query") */
-		if (rc == PAM_SUCCESS
-		    && (q = gpam_sql_get_query(pamh, "setenv-query", 
-                                               &slist, 0))) {
-			mysql_setenv(pamh, &mysql, q);
-			gray_slist_free(&slist);
+		if (rc == PAM_SUCCESS) {
+			rc = gpam_sql_get_query(pamh, "setenv-query", 0,
+						&slist, &q);
+			if (rc == PAM_SUCCESS) {
+				if (q) {
+					mysql_setenv(pamh, &mysql, q);
+					gray_slist_free(&slist);
+				}
+			}
 		}
 		mysql_close(&mysql);
 	}

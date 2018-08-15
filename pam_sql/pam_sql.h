@@ -47,7 +47,8 @@ int gpam_sql_verify_user_pass(pam_handle_t *pamh, const char *passwd,
 int gpam_sql_acct(pam_handle_t *pamh, const char *query);
 		    
 char *gpam_sql_find_config(const char *name);
-const char *gpam_sql_get_query(pam_handle_t *pamh, const char *name,
-			       gray_slist_t *pslist, int required);
+int gpam_sql_get_query(pam_handle_t *pamh, char const *var,
+		       int required, 
+		       gray_slist_t *pslist, const char **query);
 int gpam_sql_check_boolean_config(const char *name, int defval);
 

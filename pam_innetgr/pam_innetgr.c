@@ -195,7 +195,6 @@ check_netgroup0(pam_handle_t *pamh, int argc, const char **argv,
 	use_resolve = 1;
 	sense = SENSE_ALLOW;
 	
-	gray_pam_init(PAM_AUTHINFO_UNAVAIL);
 	gray_log_init(0, MODULE_NAME, LOG_AUTHPRIV);
 	gray_parseopt(pam_opt, argc, argv);
 	if (!netgroup_name) {

@@ -54,15 +54,21 @@ gray_base64_decode(gray_slist_t slist, const char *iptr, size_t isize)
 		/* I have a entire block of data 32 bits get the output
 		   data.  */
 		if (i == 4) {
-			gray_slist_append_char(slist,
-			     (data[0] << 2) | ((data[1] & 0x30) >> 4));
-			gray_slist_append_char(slist,
-			     ((data[1] & 0xf) << 4) | ((data[2] & 0x3c) >> 2));
-			gray_slist_append_char(slist,
-			     ((data[2] & 0x3) << 6) | data[3]);
+			if (gray_slist_append_char(slist,
+			     (data[0] << 2) | ((data[1] & 0x30) >> 4)) != 1)
+				return -1;
+			if (gray_slist_append_char(slist,
+ 			     ((data[1] & 0xf) << 4) | ((data[2] & 0x3c) >> 2))
+			    != 1)
+				return -1;
+			if (gray_slist_append_char(slist,
+			    ((data[2] & 0x3) << 6) | data[3]) != 1)
+				return -1;
 			nbytes += 3 - pad;
-		} else 
+		} else {
+			errno = EILSEQ;
 			return -1;
+		}
 		i = 0;
 	}
 	return nbytes;

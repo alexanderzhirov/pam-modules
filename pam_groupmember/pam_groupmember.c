@@ -166,7 +166,6 @@ check_membership0(pam_handle_t *pamh, int argc, const char **argv)
 	struct passwd *pw;
 	static int retval[] = { PAM_SUCCESS, PAM_AUTH_ERR };
 	
-	gray_pam_init(PAM_AUTHINFO_UNAVAIL);
 	gray_log_init(0, MODULE_NAME, LOG_AUTHPRIV);
 	gray_parseopt(pam_opt, argc, argv);
 	if (!groups) {
