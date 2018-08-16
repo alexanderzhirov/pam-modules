@@ -1,13 +1,18 @@
-pam-modules -- history of user-visible changes. 2018-08-13
+pam-modules -- history of user-visible changes. 2018-08-16
 See the end of file for copying conditions.
 
 Please send pam-modules bug reports to <bug-pam-modules@gnu.org.ua>
+
+Version 2.3.90 (git)
+
+* Major rewrite of memory allocation code
+
 
 Version 2.3.1, 2018-08-13
 
 * Add missing symbol
 
-pam_innetgr lacked to define the pam_sm_setcred
+pam_innetgr lacked pam_sm_setcred
 
 
 Version 2.3, 2018-08-12

@@ -16,7 +16,7 @@
 
 AC_PREREQ(2.63)
 
-AC_INIT(pam-modules, 2.3.1, bug-pam-modules@gnu.org.ua)
+AC_INIT(pam-modules, 2.3.90, bug-pam-modules@gnu.org.ua)
 AC_CONFIG_SRCDIR(pam_fshadow/pam_fshadow.c)
 AC_CONFIG_AUX_DIR([build-aux])
 AC_CONFIG_MACRO_DIR([m4])
@@ -27,7 +27,7 @@ AM_CONFIG_HEADER(config.h)
 AM_SILENT_RULES([yes])
 
 dnl Library versioning
-AC_SUBST(VI_CURRENT,1)
+AC_SUBST(VI_CURRENT,2)
 AC_SUBST(VI_REVISION,0)
 AC_SUBST(VI_AGE,0)
 

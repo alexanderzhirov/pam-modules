@@ -73,14 +73,6 @@
 #define MAKE_STR(pamh, str, var) \
  gray_make_str(pamh,str,#var,&var)
 
-#define WAITDEBUG(arg) do {                               \
-  size_t line = __LINE__;                                 \
-  if ((arg)[0] == '=')                                    \
-     gray_wait_debug(atoi((arg)+1), __FILE__, line);      \
-  else                                                    \
-     gray_wait_debug(0, __FILE__, line);		  \
-} while (0)
-
 void *gray_2nrealloc(void *ptr, size_t *pcount, size_t elsiz);
 
 void gray_pam_delete(char *x);
