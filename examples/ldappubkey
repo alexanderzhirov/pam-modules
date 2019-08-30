@@ -270,7 +270,7 @@ if ($config{ssl} eq 'start_tls') {
     $args{ciphers} = $config{tls_cipher_suite}
         if (defined($config{tls_cipher_suite}));
     
-    assert($ldap->start_tls, "TLS negotiation"); 
+    assert($ldap->start_tls(%args), "TLS negotiation"); 
 }
 
 my @bindargs = ();
