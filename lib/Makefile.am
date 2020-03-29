@@ -1,5 +1,5 @@
 # This file is part of pam-modules.
-# Copyright (C) 2008, 2010-2012, 2014-2015, 2018 Sergey Poznyakoff
+# Copyright (C) 2008-2020 Sergey Poznyakoff
 #
 # This program is free software; you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
@@ -32,6 +32,9 @@ libgraypam_la_SOURCES = \
  sha1.h\
  strutil.c\
  vartab.c\
- escape.c
+ escape.c\
+ wordsplit/wordsplit.c
 
-noinst_HEADERS = graypam.h
+noinst_HEADERS = graypam.h wordsplit/wordsplit.h
+
+AM_CPPFLAGS = -I$(srcdir)/wordsplit

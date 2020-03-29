@@ -1,5 +1,5 @@
 /* This file is part of pam-modules.
-   Copyright (C) 2006-2008, 2010-2012, 2014-2015, 2018 Sergey Poznyakoff
+   Copyright (C) 2006-2020 Sergey Poznyakoff
  
    This program is free software; you can redistribute it and/or modify it
    under the terms of the GNU General Public License as published by the
@@ -20,8 +20,6 @@
 /* Command line parsing */
 static long debug_level;
 
-static int xargc;
-static const char **xargv;
 static int priority = LOG_INFO;
 static int facility = LOG_AUTHPRIV;
 static const char *syslog_tag = MODULE_NAME;
@@ -103,7 +101,8 @@ struct pam_opt pam_opt[] = {
 
 
 static int
-_pam_parse(pam_handle_t *pamh, int argc, const char **argv)
+_pam_parse(pam_handle_t *pamh, int argc, const char **argv,
+	   int *ret_argc, char const ***ret_argv)
 {
 	int i;
 	const char **targv;
@@ -125,8 +124,8 @@ _pam_parse(pam_handle_t *pamh, int argc, const char **argv)
 	gray_parseopt(pam_opt, i, targv);
 	free(targv);
 	
-	xargc = argc - i;
-	xargv = argv + i;
+	*ret_argc = argc - i;
+	*ret_argv = argv + i;
 
 	closelog();
 	gray_log_init(!do_open, syslog_tag, facility);
@@ -136,7 +135,10 @@ _pam_parse(pam_handle_t *pamh, int argc, const char **argv)
 static int
 echo(pam_handle_t *pamh, const char *prefix, int argc, const char **argv)
 {
-	if (_pam_parse(pamh, argc, argv) == PAM_SUCCESS) {
+	int xargc;
+	const char **xargv;
+	
+	if (_pam_parse(pamh, argc, argv, &xargc, &xargv) == PAM_SUCCESS) {
 		gray_slist_t slist;
 		
 		slist = gray_slist_create();
@@ -144,20 +146,35 @@ echo(pam_handle_t *pamh, const char *prefix, int argc, const char **argv)
 			errno_to_pam(errno);
 		} else {
 			char *str;
+			int rc = PAM_SUCCESS;
+			int i;
+			
 			if (prefix) {
 				gray_slist_append(slist, prefix,
 						  strlen(prefix));
 				gray_slist_append(slist, ": ", 2);
 			}
-			gray_expand_argv(pamh, xargc, xargv, slist);
-			gray_slist_append_char(slist, 0);
-			str = gray_slist_finish(slist);
-			if (str)
-				_pam_log(priority, "%s", str);
-			else
-				errno_to_pam(gray_slist_err(slist));
+
+			for (i = 0; i < xargc; i++) {
+				char *s;
+				if (i)
+					gray_slist_append(slist, " ", 1);
+				rc = gray_expand_string(pamh, xargv[i], &s);
+				if (rc != PAM_SUCCESS)
+					break;
+				gray_slist_append(slist, s, strlen(s));
+				free(s);
+			}
+			if (rc == PAM_SUCCESS) {
+				gray_slist_append_char(slist, 0);
+				str = gray_slist_finish(slist);
+				if (str)
+					_pam_log(priority, "%s", str);
+				else
+					errno_to_pam(gray_slist_err(slist));
+			}
+			gray_slist_free(&slist);
 		}
-		gray_slist_free(&slist);
 	}
 	return PAM_IGNORE;
 }

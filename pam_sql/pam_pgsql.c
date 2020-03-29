@@ -114,8 +114,7 @@ gpam_sql_verify_user_pass(pam_handle_t *pamh, const char *password,
 	} else {
 		char *p;
 		int n;
-		gray_slist_t slist;
-		char const *query;
+		char *query;
 		
 		n = PQntuples(res);
 		DEBUG(20,("Returned %d tuples", n));
@@ -155,13 +154,10 @@ gpam_sql_verify_user_pass(pam_handle_t *pamh, const char *password,
 		   `make check-sql-config' in doc:
 		   gpam_sql_find_config("setenv-query") */
 		if (rc == PAM_SUCCESS) {
-			rc = gpam_sql_get_query(pamh, "setenv-query", 0,
-						&slist, &query);
+			rc = gpam_sql_get_query(pamh, "setenv-query", 0, &query);
 			if (rc == PAM_SUCCESS) {
-				if (query) {
-					pgsql_setenv(pamh, pgconn, query);
-					gray_slist_free(&slist);
-				}
+				pgsql_setenv(pamh, pgconn, query);
+				free(query);
 			}
 		}
 	}

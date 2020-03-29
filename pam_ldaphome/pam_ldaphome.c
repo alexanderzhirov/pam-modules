@@ -1576,10 +1576,8 @@ import_public_key(pam_handle_t *pamh, struct passwd *pw, struct gray_env *env)
 		_pam_log(LOG_ERR, "configuration variable `filter' not set");
 		return PAM_SERVICE_ERR;
 	}
-	if (!attr) {
-		_pam_log(LOG_ERR, "configuration variable `attr' not set");
-		return PAM_SERVICE_ERR;
-	}
+	if (!attr)
+		attr = "sshPublicKey";
 	
 	ld = ldap_connect(env);
 	if (!ld)
@@ -1588,27 +1586,15 @@ import_public_key(pam_handle_t *pamh, struct passwd *pw, struct gray_env *env)
 		retval = PAM_SERVICE_ERR;
 	else {
 		char *filter;
-		gray_slist_t slist;
-			
-		slist = gray_slist_create();
-		if (!slist)
-			retval = errno_to_pam(errno);
-		else {
-			gray_expand_string(pamh, filter_pat, slist);
-			gray_slist_append_char(slist, 0);
-			filter = gray_slist_finish(slist);
-			if (filter) {
-				char **keys = get_pubkeys(ld, base, filter,
-							  attr);
-				if (keys) {
-					retval = store_pubkeys(keys, pw, env);
-					argcvz_free(keys);
-				} else
-					retval = PAM_SUCCESS;
-			} else {
-				retval = errno_to_pam(gray_slist_err(slist));
-			}
-			gray_slist_free(&slist);
+
+		retval = gray_expand_string(pamh, filter_pat, &filter);
+		if (retval == PAM_SUCCESS) {
+			char **keys = get_pubkeys(ld, base, filter, attr);
+			if (keys) {
+				retval = store_pubkeys(keys, pw, env);
+				argcvz_free(keys);
+			} else
+				retval = PAM_SUCCESS;
 		}
 	}
 	ldap_unbind(ld);

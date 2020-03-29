@@ -1,5 +1,5 @@
 /* This file is part of pam-modules.
-   Copyright (C) 2012, 2014-2015, 2018 Sergey Poznyakoff
+   Copyright (C) 2012-2020 Sergey Poznyakoff
 
    This program is free software; you can redistribute it and/or modify it
    under the terms of the GNU General Public License as published by the
@@ -314,11 +314,20 @@ exec_file(pam_handle_t *pamh, char **argv, const char *logfile)
 	return PAM_SUCCESS;
 }
 
+static void
+argcv_free(int wc, char **wv)
+{
+	int i;
+
+	for (i = 0; i < wc; i++)
+		free(wv[i]);
+	free(wv);
+}
+
 PAM_EXTERN int
 pam_sm_open_session(pam_handle_t *pamh, int flags, int argc, const char **argv)
 {
 	int retval = PAM_IGNORE;
-	gray_slist_t slist;
 	
 	cntl_flags = 0;
 	debug_level = 0;
@@ -338,22 +347,14 @@ pam_sm_open_session(pam_handle_t *pamh, int flags, int argc, const char **argv)
 
 	if (motd_file_name) {
 		char *file;
-
-		slist = gray_slist_create();
-		if (!slist)
-			retval = errno_to_pam(errno);
-		else {
-			gray_expand_string(pamh, motd_file_name, slist);
-			gray_slist_append_char(slist, 0);
-			file = gray_slist_finish(slist);
-			if (file)
-				retval = read_file(pamh, file);
-			else
-				retval = errno_to_pam(errno);
+		retval = gray_expand_string(pamh, motd_file_name, &file);
+		if (retval == PAM_SUCCESS) {
+			retval = read_file(pamh, file);
+			free(file);
 		}
-		gray_slist_free(&slist);
 	} else if (optindex >= 0) {
 		char **xargv;
+		int i;
 
 		argc -= optindex;
 		argv += optindex;
@@ -361,30 +362,21 @@ pam_sm_open_session(pam_handle_t *pamh, int flags, int argc, const char **argv)
 			_pam_log(LOG_INFO, "empty command line");
 			return retval;
 		}
-		xargv = calloc((argc + 1), sizeof (xargv[0]));
+		xargv = calloc((argc + 1), sizeof(xargv[0]));
 		if (!xargv)
 			return errno_to_pam(errno);
-		slist = gray_slist_create();
-		if (!slist)
-			retval = errno_to_pam(errno);
-		else {
-			int i;
-			int ec;
-			
-			for (i = 0; i < argc; i++) {
-				gray_expand_string(pamh, argv[i], slist);
-				gray_slist_append_char(slist, 0);
-				xargv[i] = gray_slist_finish(slist);
+		for (i = 0; i < argc; i++) {
+			retval = gray_expand_string(pamh, argv[i], &xargv[i]);
+			if (retval != PAM_SUCCESS) {
+				argc = i;
+				break;
 			}
-			xargv[i] = NULL;
-			ec = gray_slist_err(slist);
-			if (ec)
-				retval = errno_to_pam(ec);
-			else
-				retval = exec_file(pamh, xargv, logfile_name);
-			free(xargv);
-			gray_slist_free(&slist);
 		}
+		if (retval == PAM_SUCCESS) {
+			xargv[i] = NULL;
+			retval = exec_file(pamh, xargv, logfile_name);
+		}
+		argcv_free(argc, xargv);
 	} else
 		_pam_log(LOG_ERR,
 			 "invalid usage: either file or exec must be specified");

@@ -177,10 +177,7 @@ ssize_t gray_base64_decode(gray_slist_t slist, const char *iptr, size_t isize);
 int gray_check_ldap_pass (const char *db_pass, const char *pass);
 
 
-void gray_expand_argv(pam_handle_t *pamh, int argc, const char **argv,
-		      gray_slist_t slist);
-void gray_expand_string(pam_handle_t *pamh, const char *str,
-			gray_slist_t slist);
+int gray_expand_string(pam_handle_t *pamh, const char *str, char **output);
 void gray_escape_string(gray_slist_t slist, const char *str, size_t len);
 
 struct keyword {

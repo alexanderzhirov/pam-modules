@@ -358,21 +358,16 @@ gpam_sql_verify_user_pass(pam_handle_t *pamh, const char *password,
 
 	rc = mysql_do_query(&mysql, query);
 	if (rc == PAM_SUCCESS) {
-		const char *q;
-		gray_slist_t slist;
-		
+		char *q;
 		rc = check_query_result(&mysql, password);
 		/* FIXME: This comment is needed to pacify
 		   `make check-sql-config' in doc:
 		   gpam_sql_find_config("setenv-query") */
 		if (rc == PAM_SUCCESS) {
-			rc = gpam_sql_get_query(pamh, "setenv-query", 0,
-						&slist, &q);
+			rc = gpam_sql_get_query(pamh, "setenv-query", 0, &q);
 			if (rc == PAM_SUCCESS) {
-				if (q) {
-					mysql_setenv(pamh, &mysql, q);
-					gray_slist_free(&slist);
-				}
+				mysql_setenv(pamh, &mysql, q);
+				free(q);
 			}
 		}
 		mysql_close(&mysql);

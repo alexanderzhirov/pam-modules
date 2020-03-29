@@ -1,3 +1,6 @@
 [submodule "imprimatur"]
 	path = imprimatur
 	url = git://git.gnu.org.ua/imprimatur.git
+[submodule "lib/wordsplit"]
+	path = lib/wordsplit
+	url = git://git.gnu.org.ua/wordsplit.git
