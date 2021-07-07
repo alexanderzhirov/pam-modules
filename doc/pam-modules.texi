@@ -606,7 +606,7 @@ return @code{PAM_AUTH_ERR}.  Default is @samp{allow}.
 @section Using @command{pam_regex} to alter user names.
 
   Another common use for @command{pam_regex} is to alter user names.
-This mode is enabled when the @option{transfer} option is used in the
+This mode is enabled when the @option{transform} option is used in the
 command line:
 
 @table @option
