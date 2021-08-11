@@ -905,6 +905,16 @@ only if your database is running on a port different from the standard.
 @xkwindex{pass, described}
 @item pass @var{password}
    Sets @acronym{SQL} user password.
+
+@xkwindex{default-file, described}
+@item default-file @var{file}
+Name of the MySQL @dfn{default file}, i.e. file containing database
+connection parameters and authentication credentials.
+
+@xkwindex{default-group, described}
+@item default-group @var{name}
+Name of the @dfn{group} in MySQL default file to use.  Default is
+@samp{mysql}.
 @end table
 
 @node sql auth

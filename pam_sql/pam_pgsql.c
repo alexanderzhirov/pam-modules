@@ -154,11 +154,12 @@ gpam_sql_verify_user_pass(pam_handle_t *pamh, const char *password,
 		   `make check-sql-config' in doc:
 		   gpam_sql_find_config("setenv-query") */
 		if (rc == PAM_SUCCESS) {
-			rc = gpam_sql_get_query(pamh, "setenv-query", 0, &query);
-			if (rc == PAM_SUCCESS) {
+			int rc1 = gpam_sql_get_query(pamh, "setenv-query", 0, &query);
+			if (rc1 == PAM_SUCCESS) {
 				pgsql_setenv(pamh, pgconn, query);
 				free(query);
-			}
+			} else if (rc1 != PAM_AUTHINFO_UNAVAIL)
+				rc = rc1;
 		}
 	}
 

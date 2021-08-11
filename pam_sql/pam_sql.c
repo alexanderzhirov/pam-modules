@@ -170,10 +170,8 @@ gpam_sql_get_query(pam_handle_t *pamh, const char *name, int required,
 		if (required) {
 			_pam_log(LOG_ERR, "%s: %s not defined",
 				 gpam_sql_config_file, name);
-			return PAM_AUTHINFO_UNAVAIL;
 		}
-		*retptr = NULL;
-		return PAM_SUCCESS;
+		return PAM_AUTHINFO_UNAVAIL;
 	}
 	
 	rc = gray_expand_string(pamh, query, retptr);
