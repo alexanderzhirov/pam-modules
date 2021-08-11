@@ -908,13 +908,15 @@ only if your database is running on a port different from the standard.
 
 @xkwindex{default-file, described}
 @item default-file @var{file}
-Name of the MySQL @dfn{default file}, i.e. file containing database
-connection parameters and authentication credentials.
+Name of the MySQL @dfn{default file}, which should be consulted in
+order to obtain connection parameters and credentials.  When
+specified, the keywords described above become optional.
 
 @xkwindex{default-group, described}
 @item default-group @var{name}
 Name of the @dfn{group} in MySQL default file to use.  Default is
-@samp{mysql}.
+@samp{mysql}.  This keyword is meaningful only if @code{default-file}
+is given.
 @end table
 
 @node sql auth

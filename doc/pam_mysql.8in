@@ -15,7 +15,7 @@
 .\" along with PAM-Modules.  If not, see
 .\" <http://www.gnu.org/licenses/>.
 .so config.so
-.TH PAM_MYSQL 8 "April 2, 2014" "PAM-MODULES" "Pam-Modules User Reference"
+.TH PAM_MYSQL 8 "August 11, 2021" "PAM-MODULES" "Pam-Modules User Reference"
 .SH NAME
 pam_mysql \- authenticate using a MySQL database
 .SH SYNOPSIS
@@ -98,6 +98,15 @@ privileges on tables in the authentication database.
 .TP
 .BI pass " TEXT"
 Sets password for database access.
+.TP
+.BI default\-file " FILE"
+Sets the name of the MySQL \fIdefault file\fR, from which to obtain
+connection parameters and credentials.  When specified, the keywords
+described above become optional.
+.TP
+.BI default\-group " NAME"
+Name of the group (section) in the MySQL default file to use.  This
+keyword is meaningful only if \fBdefault\-file\fR is given.
 .SS Queries
 These statements define \fBSQL\fR queries used by the module.  The
 argument of each statement is subject to

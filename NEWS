@@ -1,7 +1,18 @@
-pam-modules -- history of user-visible changes. 2020-12-30
+pam-modules -- history of user-visible changes. 2021-08-11
 See the end of file for copying conditions.
 
 Please send pam-modules bug reports to <bug-pam-modules@gnu.org.ua>
+
+Version 2.4.1, 2021-08-11
+
+* Fix pam_mysql and pam_pgsql authentication
+
+* New pam_mysql configuration keywords: default-file and default-group
+
+The new keywords define the MySQL "default file" and name of the group
+in it that should be used.  In presense of "default-file", the rest of
+connection and credentials keywords (host, login, etc.), become
+optional.
 
 Version 2.4, 2020-12-30
 
