@@ -334,6 +334,7 @@ verify_user_acct(const char *confdir, const char *username, char **pwd)
 			if (strcmp (pw->pw_name, username) == 0)
 				break;
 		}
+		fclose(fp);
 		if (!pw) {
 			_pam_log(LOG_ERR, "user %s not found in %s",
 				 username, filename);
@@ -555,6 +556,8 @@ pam_sm_authenticate(pam_handle_t *pamh, int flags,
 		break;
 	case PAM_SUCCESS:
 		_pam_log(LOG_NOTICE, "user '%s' granted access", username);
+		if (username != (char *) input_username)
+			pam_set_item(pamh, PAM_USER, username);
 		break;
 	default:
 		_pam_log(LOG_NOTICE, "user '%s' failed to authenticate",
