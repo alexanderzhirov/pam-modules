@@ -106,6 +106,7 @@ Authentication against an alternative shadow file.
 
 * plain mode::
 * virtual domain mode::
+* disabling password checking::
 * summary of pam_fshadow options::
 
 Authentication using regular expressions.
@@ -344,6 +345,7 @@ describe the plain mode.
 @menu
 * plain mode::
 * virtual domain mode::
+* disabling password checking::
 * summary of pam_fshadow options::
 @end menu
 
@@ -489,6 +491,21 @@ user name was @samp{smith@@ftp}, then the module will look
 for the user name @samp{smith} in files
 @file{/etc/auth/ftp/passwd} and @file{/etc/auth/ftp/shadow}.
 
+@node disabling password checking
+@section Disabling password checking
+
+You can instruct @command{pam_fshadow} to skip password checking using
+the @code{skip-password} option.  When given this option,
+the module will only check whether the user is listed in the password
+and/or shadow files, and whether the user's account in the latter is
+active and has not expired.  This way @command{pam_fshadow} can 
+be used as an auxiliary module in the stack, actual authentication being
+performed by one of the modules before it.
+
+This option can be used both in plain and in virtual domain mode.  The
+use of either file (but not both) can be disabled by the
+@code{nopasswd} and @code{noshadow} options.
+
 @node summary of pam_fshadow options
 @section Summary of pam_fshadow options
 
@@ -529,6 +546,11 @@ name and authentication domain.
    In the regular expression introduced by @code{regex}, group #1
 selects authentication domain, and group #2 selects user name.
 @xref{virtual domain mode, revert-index}.
+
+@opsummary{skip-password}
+@item skip-password
+Skip password verification.  Check only that the user name is listed
+in the password and/or shadow files.  @xref{disabling password checking}.
 
 @opsummary{sysconfdir}
 @item sysconfdir=@var{dir}

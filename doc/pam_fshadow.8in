@@ -1,5 +1,5 @@
 .\" This file is part of PAM-Modules -*- nroff -*-
-.\" Copyright (C) 2001-2021 Sergey Poznyakoff
+.\" Copyright (C) 2001-2022 Sergey Poznyakoff
 .\"
 .\" PAM-Modules is free software; you can redistribute it and/or modify
 .\" it under the terms of the GNU General Public License as published by
@@ -14,7 +14,7 @@
 .\" You should have received a copy of the GNU General Public License
 .\" along with PAM-Modules.  If not, see <http://www.gnu.org/licenses/>.
 .so config.so
-.TH PAM_FSHADOW 8 "December 22, 2017" "PAM-MODULES" "Pam-Modules User Reference"
+.TH PAM_FSHADOW 8 "February 3, 2022" "PAM-MODULES" "Pam-Modules User Reference"
 .SH NAME
 pam_fshadow \- use alternative passwd and/or shadow files
 .SH SYNOPSIS
@@ -30,6 +30,7 @@ pam_fshadow \- use alternative passwd and/or shadow files
  [\fBnoshadow\fR]\
  [\fBregex=\fIEXPR\fR]\
  [\fBrevert\-index\fR]\
+ [\fBskip\-password\fR]\
  [\fBsysconfdir=\fIDIR\fR]\
  [\fBuse_authtok\fR]\
  [\fBusername\-index=\fIN\fR]\
@@ -100,6 +101,12 @@ regex=(.*)@(.*)
 .RE
 
 This regular expression will match user names like \fBsmith@domain\fR.
+.TP
+.B skip\-password
+Disable password verification.  With this flag, the module only checks
+whether the user is listed in the password and shadow files and
+whether the user's account has not expired.  Use of either file
+can be disabled using \fBnopasswd\fR or \fBnoshadow\fR (but not both).
 .TP
 \fBusername\-index=\fIN\fR
 Use \fIN\fRth parenthesized group of the regular expression as the
@@ -214,7 +221,7 @@ Sergey Poznyakoff <gray@gnu.org>
 .SH "BUG REPORTS"
 Report bugs to <bug\-pam\-modules@gnu.org.ua>.
 .SH COPYRIGHT
-Copyright \(co 2001-2014 Sergey Poznyakoff
+Copyright \(co 2001-2022 Sergey Poznyakoff
 .br
 .na
 License GPLv3+: GNU GPL version 3 or later <http://gnu.org/licenses/gpl.html>

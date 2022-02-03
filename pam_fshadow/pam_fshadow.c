@@ -1,5 +1,5 @@
 /* This file is part of pam-modules.
- * Copyright (C) 2001-2021 Sergey Poznyakoff
+ * Copyright (C) 2001-2022 Sergey Poznyakoff
  *
  * This program is free software; you can redistribute it and/or modify it
  * under the terms of the GNU General Public License as published by the
@@ -101,6 +101,7 @@ fgetpwent(FILE *fp)
 #define CNTL_SHADOW        0x0040
 #define CNTL_REGEX         0x0080
 #define CNTL_REVERT_INDEX  0x0100
+#define CNTL_SKIP_PASSWORD 0x0200
 
 static regex_t rexp;
 static char *sysconfdir = SYSCONFDIR;
@@ -140,6 +141,8 @@ struct pam_opt pam_opt[] = {
 	  { .value = CNTL_REVERT_INDEX } },
 	{ PAM_OPTSTR(username-index), pam_opt_long, &username_index },
 	{ PAM_OPTSTR(domain-index), pam_opt_long, &domain_index },
+	{ PAM_OPTSTR(skip-password), pam_opt_bool, &cntl_flags,
+	  { .value = CNTL_SKIP_PASSWORD } },	
  	{ NULL }
 };
 
@@ -160,7 +163,7 @@ _pam_parse(pam_handle_t *pamh, int argc, const char **argv)
 
 	if ((cntl_flags & (CNTL_PASSWD|CNTL_SHADOW)) == 0) {
 		_pam_log(LOG_CRIT,
-			 "either passwd or shadow must be true");
+			 "at least one of passwd or shadow must be set");
 		return PAM_AUTHINFO_UNAVAIL;
 	}
 	if (username_index <= 0) {
@@ -340,8 +343,13 @@ verify_user_acct(const char *confdir, const char *username, char **pwd)
 				 username, filename);
 			retval = PAM_USER_UNKNOWN;
 		} else {
-			if (pw->pw_passwd && strlen(pw->pw_passwd) > 1)
+			if (pw->pw_passwd && strlen(pw->pw_passwd) > 1) {
+				if (debug_level && !(cntl_flags & CNTL_SKIP_PASSWORD)) {
+					_pam_debug("user %s: password hash obtained from %s",
+						   username, filename);
+				}
 				*pwd = strdup(pw->pw_passwd);
+			}
 			retval = PAM_SUCCESS;
 		}
 	} else {
@@ -364,12 +372,13 @@ verify_user_pass(const char *confdir, const char *username,
 	int retval = PAM_AUTH_ERR;
 	char *shadow = mkfilename(confdir, "shadow");
 
-	if (debug_level == 100)
+	if (debug_level == 100 && password)
 		_pam_debug("Verifying user `%s' with password `%s' in `%s'",
 			   username, password, shadow);
 	else if (debug_level >= 10)
-		_pam_debug("Verifying user `%s' in `%s'",
-			   username, password, shadow);
+		_pam_debug("Verifying user `%s' in `%s'%s",
+			   username, shadow,
+			   password ? "" : " (password verification turned off)");
 
 	fp = fopen(shadow, "r");
 	if (!fp) {
@@ -407,6 +416,9 @@ verify_user_pass(const char *confdir, const char *username,
 		/* Account has expired */
 		retval = PAM_ACCT_EXPIRED;
 #endif
+	else if (password == NULL)
+		/* No password verification is required */
+		retval = PAM_SUCCESS;
 	else if (strcmp(sp->sp_pwdp, crypt(password, sp->sp_pwdp)) == 0)
 		retval = PAM_SUCCESS;
 	else
@@ -532,21 +544,28 @@ pam_sm_authenticate(pam_handle_t *pamh, int flags,
 		return retval;
 	
 	/* Get the password */
-	if (_pam_get_password(pamh, &password, "Password:"))
-		return PAM_SERVICE_ERR;
+	if (cntl_flags & CNTL_SKIP_PASSWORD)
+		password = NULL;
+	else if ((retval = _pam_get_password(pamh, &password, "Password:")) != PAM_SUCCESS)
+		return retval;
 
 	if (cntl_flags & CNTL_PASSWD)
 		retval = verify_user_acct(confdir, username, &pwstr);
 	else
 		retval = PAM_SUCCESS;
 	if (retval == PAM_SUCCESS) {
-		if (pwstr) {
-			if (strcmp(pwstr, crypt(password, pwstr)) == 0)
-				retval = PAM_SUCCESS;
-			else
-				retval = PAM_AUTH_ERR;
-			free(pwstr);
-		} else if (cntl_flags & CNTL_SHADOW)
+		if (password) {
+			if (pwstr) {
+				if (strcmp(pwstr, crypt(password, pwstr)) == 0) {
+					password = NULL;
+					retval = PAM_SUCCESS;
+				} else
+					retval = PAM_AUTH_ERR;
+				free(pwstr);
+			}
+		}
+		
+		if (retval == PAM_SUCCESS && (cntl_flags & CNTL_SHADOW))
 			retval = verify_user_pass(confdir, username, password);
 	}
 	
