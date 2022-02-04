@@ -1,7 +1,19 @@
-pam-modules -- history of user-visible changes. 2021-08-11
+pam-modules -- history of user-visible changes. 2022-02-04
 See the end of file for copying conditions.
 
 Please send pam-modules bug reports to <bug-pam-modules@gnu.org.ua>
+
+Version 2.4.90 (git)
+
+* pam_fshadow: skip-password option
+
+Based on the proposal of Mirsad Goran Todorovac, the new option
+skip-password instructs pam_fshadow to check whether the user 
+being authenticated is present in the passwd and/or shadow files,
+without verifying his password.  This way pam_fshadow can be used as
+an auxiliary module in the stack, actual authentication being
+performed by one of the modules before it.
+
 
 Version 2.4.1, 2021-08-11
 
@@ -39,7 +51,7 @@ This module checks if the current hostname and the name of the user
 trying to log in are mentioned in a triple of the specified NIS
 netgroup.
 
-* The ldappubkey utility imporoved.
+* The ldappubkey utility improved.
 
 The PublicKeyAttribute setting accepts a whitespace-separated list of
 attribute names.

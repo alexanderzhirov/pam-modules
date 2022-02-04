@@ -1,18 +1,18 @@
-# This file is part of pam-modules.
-# Copyright (C) 2001-2022 Sergey Poznyakoff
-#
-# This program is free software; you can redistribute it and/or modify
-# it under the terms of the GNU General Public License as published by
-# the Free Software Foundation; either version 3, or (at your option)
-# any later version.
-#
-# This program is distributed in the hope that it will be useful,
-# but WITHOUT ANY WARRANTY; without even the implied warranty of
-# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-# GNU General Public License for more details.
-#
-# You should have received a copy of the GNU General Public License along
-# with this program.  If not, see <http://www.gnu.org/licenses/>.
+## This file is part of pam-modules.
+## Copyright (C) 2001-2022 Sergey Poznyakoff
+##
+## This program is free software; you can redistribute it and/or modify
+## it under the terms of the GNU General Public License as published by
+## the Free Software Foundation; either version 3, or (at your option)
+## any later version.
+##
+## This program is distributed in the hope that it will be useful,
+## but WITHOUT ANY WARRANTY; without even the implied warranty of
+## MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+## GNU General Public License for more details.
+##
+## You should have received a copy of the GNU General Public License along
+## with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 ACLOCAL_AMFLAGS = -I m4 -I imprimatur
 
@@ -51,16 +51,21 @@ EXTRA_DIST=ChangeLog.svn
 #  Name of the previous ChangeLog file.
 prev_change_log = ChangeLog.svn
 #  Start Git ChangeLog from this date. 
-gen_start_date = 2012-05-13
+gen_start_date = 2012-05-14
 
 .PHONY: ChangeLog
 ChangeLog:
-	$(AM_V_GEN)if test -d .git; then                                     \
-          git log --pretty='format:%ct  %an  <%ae>%n%n%s%n%n%b%n' |          \
-	    awk -f $(top_srcdir)/git2chg.awk                                 \
-              -vsince="$(gen_start_date)" -vappend="$(prev_change_log)"      \
-              > ChangeLog.tmp;                                               \
-          cmp ChangeLog ChangeLog.tmp > /dev/null 2>&1 ||                    \
-            mv ChangeLog.tmp ChangeLog;                                      \
-          rm -f ChangeLog.tmp;                                               \
+	$(AM_V_GEN)if test -d .git; then                                    \
+           (git log --pretty='format:%ad  %cn  <%ae>%n%n%w(72,8,8)%s%n%n%b' \
+                    --date=short --since=$(gen_start_date);                 \
+            echo "";                                                        \
+            cat ChangeLog.svn;                                              \
+            echo "";                                                        \
+            echo "Local Variables:";                                        \
+            echo "mode: change-log";                                        \
+            echo "version-control: never";                                  \
+            echo "buffer-read-only: t";                                     \
+            echo "End:";                                                    \
+            echo "";                                                        \
+            sed -n -e '2,/^$$/s/^##//p' Makefile.am) > ChangeLog;           \
 	fi
