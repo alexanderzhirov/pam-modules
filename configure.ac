@@ -86,6 +86,26 @@ PM_ENABLE(log)
 PM_ENABLE(regex)
 PM_ENABLE(groupmember)
 
+# Check for GDBM
+AC_ARG_WITH(gdbm,
+            AC_HELP_STRING([--without-gdbm],
+	                   [Don't build pam_gdbm]),
+            [want_gdbm=$withval],
+	    [want_gdbm=yes])
+PM_ENABLE(gdbm,[
+  if test $want_gdbm = yes; then
+     AC_CHECK_LIB(gdbm, gdbm_open,
+       [save_LIBS=$LIBS
+        LIBS=-lgdbm
+        AC_RUN_IFELSE([AC_LANG_PROGRAM([[#include <gdbm.h>
+int minver[] = { 1, 18 };       
+]],[[return gdbm_version_cmp(gdbm_version_number, minver) <= 0]])],
+        [build_gdbm=yes],
+        [build_gdbm=no])
+	LIBS=$save_LIBS],
+       [build_gdbm=no])
+  fi])
+
 # Check for SQL support	      
 
 AC_ARG_WITH(mysql,
@@ -232,7 +252,7 @@ delim="-------------------------------------------------------------------"
 echo $delim | tr '-' '*'
 echo "Modules to build:"
 res=
-for module in fshadow regex log pgsql mysql ldaphome umotd groupmember innetgr
+for module in fshadow regex log pgsql mysql ldaphome umotd groupmember innetgr gdbm
 do
 	modname=pam_$module
 	eval enable=\${build_$module}
@@ -256,7 +276,8 @@ build_mysql=$build_mysql
 build_ldaphome=$build_ldaphome
 build_umotd=$build_umotd
 build_groupmember=$build_groupmember
-build_innetgr=$build_innetgr])
+build_innetgr=$build_innetgr
+build_gdbm=$build_gdbm])
 		
 AC_OUTPUT(Makefile
           doc/Makefile
@@ -270,4 +291,5 @@ AC_OUTPUT(Makefile
 	  pam_umotd/Makefile
 	  pam_groupmember/Makefile
 	  pam_innetgr/Makefile
+	  pam_gdbm/Makefile
 	  pamck/Makefile)

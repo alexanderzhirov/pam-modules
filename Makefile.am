@@ -45,8 +45,9 @@ endif
 if PAM_COND_INNETGR
   SUBDIRS += pam_innetgr
 endif
-
-EXTRA_DIST=ChangeLog.svn
+if PAM_COND_GDBM
+  SUBDIRS += pam_gdbm
+endif
 
 #  Name of the previous ChangeLog file.
 prev_change_log = ChangeLog.svn
