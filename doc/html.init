@@ -1,5 +1,5 @@
 # Texi2any configuration for pam-modules documentation. -*- perl -*-
-# Copyright (C) 2009-2021 Sergey Poznyakoff
+# Copyright (C) 2009-2022 Sergey Poznyakoff
 #
 # PAM-Modules is free software; you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by

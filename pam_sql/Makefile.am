@@ -1,5 +1,5 @@
 # This file is part of pam-modules.
-# Copyright (C) 2005-2021 Sergey Poznyakoff
+# Copyright (C) 2005-2022 Sergey Poznyakoff
 #
 # This file is free software; as a special exception the author gives
 # unlimited permission to copy and/or distribute it, with or without
