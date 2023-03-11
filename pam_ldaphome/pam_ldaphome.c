@@ -306,7 +306,7 @@ parse_ldap_uri(const char *uri)
 static void ldap_unbind(LDAP *ld);
 
 static LDAP *
-ldap_connect(struct gray_env *env)
+ldaphome_connect(struct gray_env *env)
 {
 	int rc;
 	char *ldapuri = NULL;
@@ -1579,7 +1579,7 @@ import_public_key(pam_handle_t *pamh, struct passwd *pw, struct gray_env *env)
 	if (!attr)
 		attr = "sshPublicKey";
 	
-	ld = ldap_connect(env);
+	ld = ldaphome_connect(env);
 	if (!ld)
 		return PAM_SERVICE_ERR;
 	if (ldap_bind(ld, env))
