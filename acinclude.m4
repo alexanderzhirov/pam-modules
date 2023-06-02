@@ -15,7 +15,7 @@
 
 AC_DEFUN([PM_ENABLE],[
   AC_ARG_ENABLE($1,
-                AC_HELP_STRING([--disable-$1], [Disable pam_$1]),
+                AS_HELP_STRING([--disable-$1], [Disable pam_$1]),
                 [build_$1=$enableval],
 		[build_$1=m4_if([$2],[],yes,probe)])
   m4_pushdef([upmodname],translit($1, [a-z.-], [A-Z__]))
